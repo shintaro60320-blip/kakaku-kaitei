@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>価格改定のお知らせメーカー｜まつげ・アイブロウサロンの値上げ計算（無料・登録なし）</title>
+<meta name="description" content="一人で営むまつげ・アイブロウサロンの店主向け。今の税込料金と上げ幅を入れると、10円・100円単位で丸めた新料金と「価格改定のお知らせ」画像（Instagram 4:5・ストーリー 9:16・店頭A4）がスマホだけで作れます。登録なし・入力はブラウザの外に出ません。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1d1f;--sub:#6b6b6b;--gold:#b8975a;--line:#e6e1d8;--bg:#fbfaf8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Shippori Mincho","Yu Mincho","Hiragino Mincho ProN",serif;line-height:1.7}
+header{padding:22px 18px 6px;text-align:center}
+header .en{font-family:"Cormorant Garamond",serif;letter-spacing:.32em;font-size:12px;color:var(--gold)}
+h1{font-size:21px;font-weight:600;margin:4px 0 2px;letter-spacing:.06em}
+header p{margin:0;font-size:13px;color:var(--sub)}
+main{max-width:560px;margin:0 auto;padding:10px 14px 40px}
+.preview{background:#fff;border:1px solid var(--line);padding:10px;margin:10px 0 18px;text-align:center}
+.preview img{width:100%;height:auto;display:block}
+.preview small{display:block;color:var(--sub);font-size:12px;margin-top:6px}
+section{background:#fff;border:1px solid var(--line);padding:16px 14px;margin-bottom:14px}
+section h2{font-size:14px;font-weight:600;margin:0 0 10px;letter-spacing:.08em;border-bottom:1px solid var(--gold);padding-bottom:6px}
+label{display:block;font-size:13px;color:var(--sub);margin:8px 0 3px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid #cfcac1;background:#fff;color:var(--ink);border-radius:0}
+textarea{min-height:64px}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.seg{display:flex;border:1px solid #3a3532}
+.seg button{flex:1;font:inherit;font-size:14px;padding:9px 4px;background:#fff;color:var(--ink);border:0;border-left:1px solid #3a3532}
+.seg button:first-child{border-left:0}
+.seg button.on{background:#3a3532;color:#fff}
+.menu{display:grid;grid-template-columns:1fr 92px 64px 26px;gap:6px;align-items:center;margin-bottom:6px}
+.menu input{padding:8px 6px;font-size:15px}
+.menu .keep{font-size:11px;color:var(--sub);text-align:center;line-height:1.2}
+.menu .keep input{width:auto;margin:0 auto;display:block}
+.menu .del{border:0;background:none;font-size:18px;color:var(--sub);padding:0}
+.menu .out{grid-column:1/-1;font-size:12px;color:var(--sub);margin:-2px 0 6px;text-align:right}
+.add{font:inherit;font-size:14px;width:100%;padding:9px;border:1px dashed var(--gold);background:#fff;color:var(--ink);margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{font:inherit;font-size:12px;padding:5px 9px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.save{display:block;width:100%;font:inherit;font-size:16px;letter-spacing:.1em;padding:14px;background:#3a3532;color:#fff;border:0;margin-top:10px}
+.note{font-size:12px;color:var(--sub)}
+.more{border-top:1px solid var(--gold);margin-top:24px;padding-top:14px;font-size:13px}
+.more a{color:var(--ink)}
+footer{text-align:center;font-size:11px;color:var(--sub);padding:10px 0 30px}
+</style>
+</head>
+<body>
+<header>
+  <div class="en">PRICE REVISION NOTICE</div>
+  <h1>価格改定のお知らせメーカー</h1>
+  <p>まつげ・アイブロウの一人サロン向け<br>税込のまま計算して、そのまま告知画像に</p>
+</header>
+<main>
+  <div class="preview"><img id="pv" alt="お知らせ画像のプレビュー"><small>スマホは画像を長押しでも保存できます</small></div>
+
+  <section>
+    <h2>改定の幅と端数</h2>
+    <div class="row">
+      <div><label>上げ方</label><div class="seg" id="modeSeg"><button data-v="pct" class="on">％</button><button data-v="yen">円</button></div></div>
+      <div><label id="amtLabel">上げ幅（％）</label><input id="amt" type="number" inputmode="decimal" value="10"></div>
+    </div>
+    <div class="row">
+      <div><label>丸める単位</label><div class="seg" id="unitSeg"><button data-v="10">10円</button><button data-v="100" class="on">100円</button></div></div>
+      <div><label>丸め方</label><select id="rmode"><option value="round">四捨五入</option><option value="ceil">切り上げ</option><option value="floor">切り捨て</option></select></div>
+    </div>
+    <p class="note">料金はすべて税込で入れてください。税込のまま丸めるので、お客様に見せる金額に端数が出ません。</p>
+  </section>
+
+  <section>
+    <h2>メニュー（税込の今の料金）</h2>
+    <div id="menus"></div>
+    <button class="add" id="addMenu">＋ メニューを足す</button>
+    <p class="note">「据置」に印を付けたメニューは料金を変えずに載せます。</p>
+  </section>
+
+  <section>
+    <h2>お知らせの中身</h2>
+    <label>店名</label><input id="shop" value="Lash &amp; Brow ○○">
+    <label>改定日</label><input id="date" type="date">
+    <label>載せ方</label>
+    <div class="seg" id="viewSeg"><button data-v="new">新料金のみ</button><button data-v="both" class="on">新旧を並べる</button></div>
+    <label>ごあいさつ・理由</label>
+    <textarea id="reason"></textarea>
+    <div class="chips" id="reasonChips">
+      <button>材料・商材の値上がり</button><button>品質を保つため</button><button>感謝を添える</button>
+    </div>
+    <label>ご予約済みの方へ（任意）</label>
+    <input id="booked" value="改定日より前にご予約済みの方は、旧料金で承ります。">
+  </section>
+
+  <section>
+    <h2>画像の大きさ</h2>
+    <div class="seg" id="sizeSeg"><button data-v="45" class="on">投稿 4:5</button><button data-v="916">ストーリー・LINE</button><button data-v="a4">店頭 A4</button></div>
+    <button class="save" id="save">画像を保存する</button>
+    <p class="note">登録はいりません。入力した内容と画像はこの端末のブラウザの中だけで作られ、どこにも送られません。</p>
+  </section>
+
+  <div class="more">
+    <p>料金表そのものを、自分で数字を直せる形（Excel・スプレッドシート）で作りたい方へ<br>→ <a href="https://coconala.com/services/4596312" target="_blank" rel="noopener">サロンの料金表を「自分で直せる形」でお作りします（ココナラ）</a></p>
+    <p>値上げの前に見ておきたい5つのこと<br>→ <a href="https://coconala.com/blogs/3656085/879465" target="_blank" rel="noopener">サロンの値上げ前の確認5点（読み物・無料）</a></p>
+  </div>
+</main>
+<footer>作成：アプリエ　<img src="https://hits.sh/shintaro60320-blip.github.io/kakaku-kaitei.svg?label=&color=ffffff&labelColor=ffffff" alt="" width="1" height="1" style="opacity:0"></footer>
+
+<script>
+const $=s=>document.querySelector(s);
+const st={mode:'pct',unit:100,view:'both',size:'45'};
+let menus=[
+ {name:'まつげパーマ',price:6600,keep:false},
+ {name:'まつげパーマ＋アイブロウWAX',price:11000,keep:false},
+ {name:'アイブロウWAX',price:5500,keep:false},
+ {name:'まつげエクステ 100本',price:7700,keep:false},
+ {name:'下まつげ（追加）',price:2200,keep:true}
+];
+const SIZES={'45':[1080,1350],'916':[1080,1920],'a4':[1240,1754]};
+function seg(id,key,cb){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));b.classList.add('on');st[key]=key==='unit'?+b.dataset.v:b.dataset.v;cb&&cb();draw();});}
+seg('modeSeg','mode',()=>{$('#amtLabel').textContent=st.mode==='pct'?'上げ幅（％）':'上げ幅（円）';$('#amt').value=st.mode==='pct'?10:500;});
+seg('unitSeg','unit');seg('viewSeg','view');seg('sizeSeg','size');
+function roundTo(v,u,m){const f=m==='ceil'?Math.ceil:m==='floor'?Math.floor:Math.round;return f(v/u)*u;}
+function newPrice(p,keep){if(keep||!(p>0))return p;const a=parseFloat($('#amt').value)||0;const raw=st.mode==='pct'?p*(1+a/100):p+a;return Math.max(roundTo(raw,st.unit,$('#rmode').value),0);}
+const yen=n=>'¥'+Math.round(n).toLocaleString('ja-JP');
+function renderMenus(){
+ const box=$('#menus');box.innerHTML='';
+ menus.forEach((m,i)=>{
+  const d=document.createElement('div');d.className='menu';
+  d.innerHTML=`<input value="${m.name.replace(/"/g,'&quot;')}" aria-label="メニュー名"><input type="number" inputmode="numeric" value="${m.price}" aria-label="今の料金（税込）"><label class="keep"><input type="checkbox" ${m.keep?'checked':''}>据置</label><button class="del" aria-label="消す">×</button><div class="out"></div>`;
+  const [n,p,k]=d.querySelectorAll('input');
+  n.oninput=()=>{m.name=n.value;draw();};p.oninput=()=>{m.price=parseFloat(p.value)||0;draw();};k.onchange=()=>{m.keep=k.checked;draw();};
+  d.querySelector('.del').onclick=()=>{menus.splice(i,1);renderMenus();draw();};
+  box.appendChild(d);
+ });
+}
+$('#addMenu').onclick=()=>{menus.push({name:'',price:0,keep:false});renderMenus();draw();};
+const R=['このたび、材料・商材の仕入れ価格の上昇を受け、誠に恐縮ではございますが料金を改定させていただくことになりました。','これからも同じ品質の施術を続けていくため、料金を改定させていただきます。','いつもご来店いただき、心より感謝申し上げます。今後ともどうぞよろしくお願いいたします。'];
+$('#reason').value=R[0]+R[2];
+document.querySelectorAll('#reasonChips button').forEach((b,i)=>b.onclick=()=>{const t=$('#reason');if(i===2)t.value=t.value.replace(R[2],'')+R[2];else t.value=R[i]+(t.value.includes(R[2])?R[2]:'');draw();});
+(function(){const d=new Date();d.setMonth(d.getMonth()+1,1);const p=n=>String(n).padStart(2,'0');$('#date').value=`${d.getFullYear()}-${p(d.getMonth()+1)}-01`;})();
+['#amt','#rmode','#shop','#date','#reason','#booked'].forEach(s=>$(s).addEventListener('input',draw));
+function wrap(ctx,text,maxW){const out=[];text.split('\n').forEach(par=>{let line='';for(const ch of par){if(ctx.measureText(line+ch).width>maxW&&line){out.push(line);line=ch;}else line+=ch;}out.push(line);});return out;}
+function fmtDate(v){if(!v)return'';const [y,m,d]=v.split('-').map(Number);const w='日月火水木金土'[new Date(y,m-1,d).getDay()];return `${y}年${m}月${d}日（${w}）`;}
+let lastCanvas=null;
+function draw(){
+ menus.forEach((m,i)=>{const o=document.querySelectorAll('#menus .out')[i];if(o)o.textContent=m.keep?'据え置き':(m.price>0?'新料金 '+yen(newPrice(m.price,false))+'（+'+(newPrice(m.price,false)-m.price).toLocaleString('ja-JP')+'円）':'');});
+ const [W,H]=SIZES[st.size];const c=document.createElement('canvas');c.width=W;c.height=H;const mainX=c.getContext('2d');const c2=document.createElement('canvas');c2.width=W;c2.height=H;const x=c2.getContext('2d');
+ const M='"Shippori Mincho","Yu Mincho","Hiragino Mincho ProN",serif',E='"Cormorant Garamond",serif';
+ mainX.fillStyle='#fff';mainX.fillRect(0,0,W,H);
+ const gold='#b8975a',ink='#1d1d1f',sub='#4f4b46';
+ mainX.strokeStyle=gold;mainX.lineWidth=1.5;mainX.strokeRect(44,44,W-88,H-88);mainX.lineWidth=1;mainX.strokeRect(56,56,W-112,H-112);
+ const pad=110,cw=W-pad*2;const y0=170;let y=y0;
+ x.textAlign='center';x.fillStyle=gold;x.font=`500 30px ${E}`;x.fillText('PRICE  REVISION',W/2,y);
+ y+=78;x.fillStyle=ink;x.font=`600 60px ${M}`;x.fillText('価格改定のお知らせ',W/2,y);
+ y+=58;x.fillStyle=sub;x.font=`400 30px ${M}`;x.fillText(fmtDate($('#date').value)+' より',W/2,y);
+ y+=44;x.strokeStyle=gold;x.beginPath();x.moveTo(W/2-60,y);x.lineTo(W/2+60,y);x.stroke();
+ y+=56;x.textAlign='left';x.fillStyle=ink;x.font=`400 28px ${M}`;
+ wrap(x,$('#reason').value,cw).forEach(l=>{x.fillText(l,pad,y);y+=46;});
+ y+=26;
+ const list=menus.filter(m=>m.name||m.price>0);
+ const both=st.view==='both';const colNew=W-pad,colOld=both?W-pad-250:0,arrowX=W-pad-200;
+ x.font=`400 24px ${M}`;x.fillStyle=sub;x.textAlign='right';
+ if(both){x.fillText('現行',colOld,y);x.fillText('改定後',colNew,y);}else x.fillText('新料金（税込）',colNew,y);
+ y+=18;x.strokeStyle='#d9d3c8';x.beginPath();x.moveTo(pad,y);x.lineTo(W-pad,y);x.stroke();
+ const rowH=72;
+ list.forEach(m=>{
+  const np=newPrice(m.price,m.keep);
+  const maxNm=(both?colOld-190:colNew-230)-pad;
+  let fs=30;x.font=`400 ${fs}px ${M}`;const nm=m.name||'';
+  while(x.measureText(nm).width>maxNm&&fs>22){fs--;x.font=`400 ${fs}px ${M}`;}
+  let lines=x.measureText(nm).width>maxNm?wrap(x,nm,maxNm).slice(0,2):[nm];
+  const h=rowH+(lines.length-1)*34+(m.keep?14:0);
+  const base=y+h*0.58-(lines.length-1)*17;
+  x.textAlign='left';x.fillStyle=ink;lines.forEach((l,i)=>x.fillText(l,pad,base+i*34));
+  const py=y+h*0.58-(m.keep?8:0);
+  x.textAlign='right';
+  if(both){x.fillStyle=sub;x.font=`400 30px ${M}`;x.fillText(yen(m.price),colOld,py);x.fillStyle=gold;x.textAlign='center';x.font=`400 26px ${M}`;x.fillText('→',arrowX+30,py);x.textAlign='right';}
+  x.fillStyle=ink;x.font=`600 34px ${M}`;x.fillText(yen(np),colNew,py);
+  if(m.keep){x.font=`400 20px ${M}`;x.fillStyle=gold;x.fillText('据え置き',colNew,py+34);}
+  y+=h;x.strokeStyle='#eee9e0';x.beginPath();x.moveTo(pad,y);x.lineTo(W-pad,y);x.stroke();
+ });
+ y+=50;x.textAlign='left';x.fillStyle=sub;x.font=`400 25px ${M}`;
+ const bk=$('#booked').value.trim();if(bk)wrap(x,'※ '+bk,cw).forEach(l=>{x.fillText(l,pad,y);y+=40;});
+ x.fillText('※ 表示はすべて税込です。',pad,y);
+ y+=110;x.textAlign='center';x.fillStyle=ink;x.font=`600 34px ${M}`;x.fillText($('#shop').value,W/2,y);
+ const top=y0-60,used=y+50-top,safeBottom=st.size==='916'?H-300:H-110,room=safeBottom-top,off=Math.max(0,Math.round((room-used)/2));
+ mainX.drawImage(c2,0,top,W,used,0,top+off,W,used);
+ lastCanvas=c;$('#pv').src=c.toDataURL('image/png');
+}
+$('#save').onclick=()=>{if(!lastCanvas)return;lastCanvas.toBlob(b=>{const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='価格改定のお知らせ_'+($('#date').value||'')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);},'image/png');};
+renderMenus();
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>Promise.all([document.fonts.load('600 60px "Shippori Mincho"'),document.fonts.load('500 38px "Cormorant Garamond"')]).catch(()=>{})).then(draw);
+draw();
+</script>
+</body>
+</html>
