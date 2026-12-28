@@ -95,6 +95,7 @@ footer{text-align:center;font-size:11px;color:var(--sub);padding:10px 0 30px}
   <section>
     <h2>画像の大きさ</h2>
     <div class="seg" id="sizeSeg"><button data-v="45" class="on">投稿 4:5</button><button data-v="916">ストーリー・LINE</button><button data-v="a4">店頭 A4</button></div>
+    <p id="wn" class="note" style="display:none;color:#a32020;font-weight:700;white-space:pre-line"></p>
     <button class="save" id="save">画像を保存する</button>
     <p class="note">登録はいりません。入力した内容と画像はこの端末のブラウザの中だけで作られ、どこにも送られません。</p>
   </section>
@@ -122,7 +123,7 @@ function seg(id,key,cb){document.querySelectorAll('#'+id+' button').forEach(b=>b
 seg('modeSeg','mode',()=>{$('#amtLabel').textContent=st.mode==='pct'?'上げ幅（％）':'上げ幅（円）';$('#amt').value=st.mode==='pct'?10:500;});
 seg('unitSeg','unit');seg('viewSeg','view');seg('sizeSeg','size');
 function roundTo(v,u,m){const f=m==='ceil'?Math.ceil:m==='floor'?Math.floor:Math.round;return f(v/u)*u;}
-function newPrice(p,keep){if(keep||!(p>0))return p;const a=parseFloat($('#amt').value)||0;const raw=st.mode==='pct'?p*(1+a/100):p+a;return Math.max(roundTo(raw,st.unit,$('#rmode').value),0);}
+function newPrice(p,keep){if(keep||!(p>0))return p;const a=parseFloat($('#amt').value)||0;const raw=st.mode==='pct'?p*(10000+Math.round(a*100))/10000:p+a;return Math.max(roundTo(raw,st.unit,$('#rmode').value),0);}
 const yen=n=>'¥'+Math.round(n).toLocaleString('ja-JP');
 function renderMenus(){
  const box=$('#menus');box.innerHTML='';
@@ -145,8 +146,8 @@ function wrap(ctx,text,maxW){const out=[];text.split('\n').forEach(par=>{let lin
 function fmtDate(v){if(!v)return'';const [y,m,d]=v.split('-').map(Number);const w='日月火水木金土'[new Date(y,m-1,d).getDay()];return `${y}年${m}月${d}日（${w}）`;}
 let lastCanvas=null;
 function draw(){
- menus.forEach((m,i)=>{const o=document.querySelectorAll('#menus .out')[i];if(o)o.textContent=m.keep?'据え置き':(m.price>0?'新料金 '+yen(newPrice(m.price,false))+'（+'+(newPrice(m.price,false)-m.price).toLocaleString('ja-JP')+'円）':'');});
- const [W,H]=SIZES[st.size];const c=document.createElement('canvas');c.width=W;c.height=H;const mainX=c.getContext('2d');const c2=document.createElement('canvas');c2.width=W;c2.height=H;const x=c2.getContext('2d');
+ menus.forEach((m,i)=>{const o=document.querySelectorAll('#menus .out')[i];if(!o)return;const df=newPrice(m.price,false)-m.price;o.textContent=!(m.price>0)?'料金が空のため、画像には載りません':m.keep?'据え置き':'新料金 '+yen(newPrice(m.price,false))+'（'+(df>0?'+':df<0?'−':'±')+Math.abs(df).toLocaleString('ja-JP')+'円）';});
+ const [W,H]=SIZES[st.size];const c=document.createElement('canvas');c.width=W;c.height=H;const mainX=c.getContext('2d');const c2=document.createElement('canvas');c2.width=W;c2.height=2400+menus.length*130+$('#reason').value.length*50;const x=c2.getContext('2d');
  const M='"Shippori Mincho","Yu Mincho","Hiragino Mincho ProN",serif',E='"Cormorant Garamond",serif';
  mainX.fillStyle='#fff';mainX.fillRect(0,0,W,H);
  const gold='#b8975a',ink='#1d1d1f',sub='#4f4b46';
@@ -154,12 +155,12 @@ function draw(){
  const pad=110,cw=W-pad*2;const y0=170;let y=y0;
  x.textAlign='center';x.fillStyle=gold;x.font=`500 30px ${E}`;x.fillText('PRICE  REVISION',W/2,y);
  y+=78;x.fillStyle=ink;x.font=`600 60px ${M}`;x.fillText('価格改定のお知らせ',W/2,y);
- y+=58;x.fillStyle=sub;x.font=`400 30px ${M}`;x.fillText(fmtDate($('#date').value)+' より',W/2,y);
+ y+=58;x.fillStyle=sub;x.font=`400 30px ${M}`;if($('#date').value)x.fillText(fmtDate($('#date').value)+' より',W/2,y);
  y+=44;x.strokeStyle=gold;x.beginPath();x.moveTo(W/2-60,y);x.lineTo(W/2+60,y);x.stroke();
  y+=56;x.textAlign='left';x.fillStyle=ink;x.font=`400 28px ${M}`;
  wrap(x,$('#reason').value,cw).forEach(l=>{x.fillText(l,pad,y);y+=46;});
  y+=26;
- const list=menus.filter(m=>m.name||m.price>0);
+ const list=menus.filter(m=>m.price>0);
  const both=st.view==='both';const colNew=W-pad,colOld=both?W-pad-250:0,arrowX=W-pad-200;
  x.font=`400 24px ${M}`;x.fillStyle=sub;x.textAlign='right';
  if(both){x.fillText('現行',colOld,y);x.fillText('改定後',colNew,y);}else x.fillText('新料金（税込）',colNew,y);
@@ -170,7 +171,7 @@ function draw(){
   const maxNm=(both?colOld-190:colNew-230)-pad;
   let fs=30;x.font=`400 ${fs}px ${M}`;const nm=m.name||'';
   while(x.measureText(nm).width>maxNm&&fs>22){fs--;x.font=`400 ${fs}px ${M}`;}
-  let lines=x.measureText(nm).width>maxNm?wrap(x,nm,maxNm).slice(0,2):[nm];
+  let lines=x.measureText(nm).width>maxNm?wrap(x,nm,maxNm):[nm];
   const h=rowH+(lines.length-1)*34+(m.keep?14:0);
   const base=y+h*0.58-(lines.length-1)*17;
   x.textAlign='left';x.fillStyle=ink;lines.forEach((l,i)=>x.fillText(l,pad,base+i*34));
@@ -184,9 +185,11 @@ function draw(){
  y+=50;x.textAlign='left';x.fillStyle=sub;x.font=`400 25px ${M}`;
  const bk=$('#booked').value.trim();if(bk)wrap(x,'※ '+bk,cw).forEach(l=>{x.fillText(l,pad,y);y+=40;});
  x.fillText('※ 表示はすべて税込です。',pad,y);
- y+=110;x.textAlign='center';x.fillStyle=ink;x.font=`600 34px ${M}`;x.fillText($('#shop').value,W/2,y);
- const top=y0-60,used=y+50-top,safeBottom=st.size==='916'?H-300:H-110,room=safeBottom-top,off=Math.max(0,Math.round((room-used)/2));
- mainX.drawImage(c2,0,top,W,used,0,top+off,W,used);
+ y+=110;x.textAlign='center';x.fillStyle=ink;let sf=34;do{x.font=`600 ${sf}px ${M}`;sf--}while(sf>14&&x.measureText($('#shop').value).width>cw);x.fillText($('#shop').value,W/2,y);
+ const top=y0-60,used=y+50-top,safeBottom=st.size==='916'?H-300:H-110,room=safeBottom-top,sc=Math.min(1,room/used),off=Math.max(0,Math.round((room-used*sc)/2));
+ mainX.imageSmoothingQuality='high';mainX.drawImage(c2,0,top,W,used,(W-W*sc)/2,top+off,W*sc,used*sc);
+ const w=[];if(!$('#date').value)w.push('改定日が空です（画像に日付が載りません）');if(menus.some(m=>!(m.price>0)))w.push('料金が空のメニューは画像に載りません');if(menus.some(m=>m.price>0&&!m.name.trim()))w.push('メニュー名が空の行があります');if(!$('#shop').value.trim())w.push('店名が空です');if(menus.some(m=>m.price>0&&!m.keep&&newPrice(m.price,false)<m.price))w.push('今より安くなるメニューがあります（上げ幅と端数を確かめてください）');if(sc<0.75)w.push('文字が小さくなっています（'+Math.round(sc*100)+'％）。メニューを2枚に分けるか、「店頭 A4」を選ぶと読みやすくなります');
+ $('#wn').style.display=w.length?'block':'none';$('#wn').textContent=w.map(v=>'・'+v).join('\n');
  lastCanvas=c;$('#pv').src=c.toDataURL('image/png');
 }
 $('#save').onclick=()=>{if(!lastCanvas)return;lastCanvas.toBlob(b=>{const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='価格改定のお知らせ_'+($('#date').value||'')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);},'image/png');};
